@@ -54,9 +54,9 @@
   .pill.active{background:rgba(255,216,77,.18);border-color:var(--gold);color:#fff}
 
   /* 5-Column Excel Rank Table */
-  .rb-table{width:100%;border-collapse:collapse;border:1.5px solid #dce0e8;overflow:hidden;border-radius:6px;font-variant-numeric:tabular-nums}
-  .rb-table th{background:#090910;color:#fff;font-size:12px;font-weight:900;padding:6px 6px;border-bottom:1px solid #333;white-space:nowrap}
-  .rb-table td{padding:5px 7px;font-size:13.5px;font-weight:800;border-bottom:1px solid rgba(0,0,0,.25);white-space:nowrap}
+  .rb-table{width:100%;border-collapse:collapse;border:1.5px solid #dce0e8;overflow:hidden;border-radius:6px;font-variant-numeric:tabular-nums;table-layout:fixed}
+  .rb-table th{background:#090910;color:#fff;font-size:15px;font-weight:900;padding:8px 8px;border-bottom:1px solid #333;white-space:nowrap;text-align:center}
+  .rb-table td{padding:7px 9px;font-size:17px;font-weight:900;border-bottom:1px solid rgba(0,0,0,.25);white-space:nowrap}
   .rb-ctr{text-align:center}
   .rb-num{text-align:right}
   .rb-ceo{background:#18122a;color:#ffe060}
@@ -229,11 +229,11 @@
         <table class="rb-table">
           <thead>
             <tr>
-              <th style="width:44px">순위</th>
-              <th style="width:82px">직급</th>
-              <th style="text-align:left">BJ</th>
-              <th style="width:94px;text-align:right">후원금액</th>
-              <th style="width:94px;text-align:right;color:#ffe060">기여도</th>
+              <th style="width:11%">순위</th>
+              <th style="width:19%">직급</th>
+              <th style="width:24%;text-align:center">BJ</th>
+              <th style="width:23%;text-align:right">후원금액</th>
+              <th style="width:23%;text-align:right;color:#ffe060">기여도</th>
             </tr>
           </thead>
           <tbody id="rbPreviewBody"></tbody>
@@ -519,7 +519,7 @@
         <tr class="rb-ceo">
           <td class="rb-ctr"></td>
           <td class="rb-ctr">대표</td>
-          <td>${esc(m.name)}</td>
+          <td class="rb-ctr">${esc(m.name)}</td>
           <td class="rb-num">${Number(m.donation || 0).toLocaleString("ko-KR")}</td>
           <td class="rb-num">${Number(m.contrib || 0).toLocaleString("ko-KR")}</td>
         </tr>`).join("");
@@ -529,7 +529,7 @@
         return `<tr style="background:${c.bg};color:${c.fg}">
           <td class="rb-ctr">${i + 1}</td>
           <td class="rb-ctr">${esc(rName)}</td>
-          <td>${esc(m.name)}</td>
+          <td class="rb-ctr">${esc(m.name)}</td>
           <td class="rb-num">${Number(m.donation || 0).toLocaleString("ko-KR")}</td>
           <td class="rb-num">${Number(m.contrib || 0).toLocaleString("ko-KR")}</td>
         </tr>`;
