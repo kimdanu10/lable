@@ -7,12 +7,12 @@
 <style>
   :root{
     --bg:#0a0d13; --panel:#121722; --panel-2:#181f2e; --border:rgba(255,255,255,.09);
-    --text:#eef2f9; --muted:#94a3b8; --accent:#3b82f6; --amber:#f59e0b; --green:#22c55e; --red:#ef4444;
+    --text:#eef2f9; --muted:#94a3b8; --accent:#3b82f6; --gold:#ffd84d; --green:#22c55e; --red:#ef4444;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    background:radial-gradient(1200px 600px at 85% -10%,rgba(59,130,246,.14),transparent 60%),var(--bg);
+    background:radial-gradient(1200px 600px at 85% -10%,rgba(255,216,77,.10),transparent 60%),var(--bg);
     color:var(--text); min-height:100vh; padding:20px 16px 60px; line-height:1.45;
   }
   .wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -25,7 +25,6 @@
     background:var(--panel);border:1px solid var(--border);color:var(--text);
     padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
   }
-  .icon-btn:hover{background:var(--panel-2)}
   .card{
     background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;
     box-shadow:0 12px 32px rgba(0,0,0,.35);
@@ -38,37 +37,56 @@
     width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);
     border-radius:10px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit;
   }
-  input:focus,textarea:focus{border-color:var(--accent)}
+  input:focus,textarea:focus{border-color:var(--gold)}
   textarea{resize:vertical;min-height:60px}
   .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .pill{
     background:var(--panel-2);border:1px solid var(--border);color:#cbd5e1;
-    border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;transition:.12s;
+    border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;
   }
-  .pill:hover{border-color:rgba(255,255,255,.25)}
-  .pill.active{background:rgba(59,130,246,.2);border-color:var(--accent);color:#fff}
+  .pill.active{background:rgba(255,216,77,.18);border-color:var(--gold);color:#fff}
+  .toggle-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-top:12px;
+  }
+  .switch{position:relative;width:46px;height:26px;flex:0 0 auto;cursor:pointer}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#334155;border-radius:999px;transition:.2s}
+  .slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked + .slider{background:#f59e0b}
+  .switch input:checked + .slider:before{transform:translateX(20px)}
+  .preview-box{
+    margin-top:12px;padding:18px 14px;border-radius:14px;text-align:center;
+    background:radial-gradient(circle at 50% 30%,rgba(236,72,153,.35),rgba(15,23,42,.92) 70%);
+    border:1px solid rgba(255,216,77,.28);
+  }
+  .pv-line{font-size:16px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.75);margin:2px 0}
+  .pv-gold{color:var(--gold)}
+  .pv-msg{font-size:14px;font-weight:700;color:#fff8e7;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,.75)}
+  .pv-roulette{
+    display:inline-flex;align-items:center;justify-content:space-between;gap:18px;
+    margin-top:10px;padding:6px 14px;min-width:190px;border-radius:8px;
+    background:rgba(16,20,30,.92);border:1.5px solid #f5c84c;font-size:13px;font-weight:800;
+  }
   .action-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:6px}
   .action-btn{
     text-align:left;background:var(--panel-2);border:1px solid var(--border);color:#dce4f2;
-    border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;transition:.12s;
+    border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;
   }
   .action-btn small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
-  .action-btn.active{background:linear-gradient(135deg,rgba(59,130,246,.28),rgba(245,158,11,.16));border-color:var(--accent);color:#fff}
+  .action-btn.active{background:linear-gradient(135deg,rgba(255,216,77,.22),rgba(59,130,246,.22));border-color:var(--gold);color:#fff}
   .primary{
     width:100%;margin-top:14px;padding:14px 16px;border:none;border-radius:12px;
-    background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:15px;font-weight:800;
-    cursor:pointer;letter-spacing:-.01em;box-shadow:0 8px 20px rgba(37,99,235,.35);
+    background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+    box-shadow:0 8px 20px rgba(37,99,235,.35);
   }
-  .primary:hover{filter:brightness(1.08)}
   .primary:disabled{opacity:.55;cursor:not-allowed}
   .preset-row{display:flex;flex-wrap:wrap;gap:8px}
   .preset-chip{
     display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--border);
     border-radius:10px;padding:8px 11px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;
   }
-  .preset-chip:hover{border-color:var(--amber)}
-  .preset-del{color:var(--muted);font-size:12px;padding-left:4px;cursor:pointer}
-  .preset-del:hover{color:var(--red)}
+  .preset-del{color:var(--muted);font-size:12px;padding-left:4px}
   .log-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto}
   .log-item{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -77,9 +95,7 @@
   .log-main{min-width:0;flex:1}
   .log-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700}
   .log-msg{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word}
-  .badge{
-    font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;
-  }
+  .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
   .b-wait{background:rgba(245,158,11,.18);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
   .b-done{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4)}
   .b-tag{background:rgba(59,130,246,.16);color:#93c5fd;border:1px solid rgba(59,130,246,.35)}
@@ -94,10 +110,9 @@
     position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
     background:#1e293b;border:1px solid rgba(255,255,255,.16);color:#fff;
     padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;
-    opacity:0;pointer-events:none;transition:.2s;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:50;
+    opacity:0;pointer-events:none;transition:.2s;z-index:50;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .muted-note{font-size:11px;color:var(--muted);margin-top:8px}
 </style>
 </head>
 <body>
@@ -116,19 +131,10 @@
   <div class="card settings" id="settingsCard">
     <div class="card-title">연결 설정 (브라우저 localStorage 저장)</div>
     <div class="grid-2">
-      <div>
-        <label>Supabase Project URL</label>
-        <input id="cfgUrl" placeholder="https://xxx.supabase.co" />
-      </div>
-      <div>
-        <label>채널 이름 (로블록스 스크립트와 동일)</label>
-        <input id="cfgChannel" placeholder="default" />
-      </div>
+      <div><label>Supabase Project URL</label><input id="cfgUrl" /></div>
+      <div><label>채널 이름 (로블록스와 동일)</label><input id="cfgChannel" /></div>
     </div>
-    <div style="margin-top:10px">
-      <label>Supabase Anon / Publishable Key</label>
-      <input id="cfgKey" placeholder="sb_publishable_..." />
-    </div>
+    <div style="margin-top:10px"><label>Supabase Anon / Publishable Key</label><input id="cfgKey" /></div>
     <div class="row-actions">
       <button class="sec-btn" id="saveCfgBtn">저장</button>
       <button class="sec-btn" id="testConnBtn">연결 테스트</button>
@@ -138,82 +144,91 @@
 
   <div class="card">
     <div class="card-title">
-      <span>🎬 테스트 후원 발사</span>
-      <span class="sub">버튼 클릭 → Supabase → 로블록스(1.5초 폴링)</span>
+      <span>🎬 후원 테스트 발사</span>
+      <span class="sub">로블록스 수신 시 시그 + 노란 알림 + 기여도 룰렛</span>
     </div>
 
     <div class="grid-2">
       <div>
-        <label>후원자 닉네임</label>
+        <label>후원자 닉네임 (노란색 표시)</label>
         <input id="donorName" value="테스트 시청자" placeholder="닉네임" />
       </div>
       <div>
-        <label>후원 금액 / 개수</label>
-        <input id="amount" type="number" value="10000" min="0" step="100" />
+        <label>후원 가격 (노란색 표시, 원)</label>
+        <input id="amount" type="number" value="222222" min="0" step="100" />
         <div class="pills" id="amountPills">
           <button class="pill" data-amt="1000">1,000</button>
-          <button class="pill" data-amt="5000">5,000</button>
-          <button class="pill active" data-amt="10000">10,000</button>
+          <button class="pill" data-amt="10000">10,000</button>
           <button class="pill" data-amt="50000">50,000</button>
           <button class="pill" data-amt="100000">100,000</button>
+          <button class="pill active" data-amt="222222">222,222</button>
         </div>
       </div>
     </div>
 
     <div style="margin-top:12px">
-      <label>후원 메시지</label>
-      <textarea id="message" placeholder="화면에 표시할 후원 메시지">시그 테스트 발사합니다!</textarea>
+      <label>감사합니다! 아래 메시지</label>
+      <textarea id="message" placeholder="화면에 표시할 문구">시그 가즈아!</textarea>
+    </div>
+
+    <div class="grid-2" style="margin-top:10px">
+      <div>
+        <label>지정 시그 이미지 ID (rbxassetid:// 또는 숫자)</label>
+        <input id="sigImage" placeholder="예: 86417700142554 (비우면 텍스트만 표시)" />
+      </div>
+      <div>
+        <label>추가 효과음 ID (선택)</label>
+        <input id="soundId" placeholder="비워두면 시그 기본 사운드" />
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <div style="font-size:13px;font-weight:700">🎰 기여도 룰렛 표시</div>
+        <div class="sub">1 · 1.5 · 1.7 · 2 · 5 · 7 · 10 · 15배 (뒤로 갈수록 확률 낮음 · 노래 끝나면 같이 종료)</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="rouletteToggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="preview-box">
+      <div class="pv-line"><span class="pv-gold" id="pvName">테스트 시청자</span>님 후원</div>
+      <div class="pv-line"><span class="pv-gold" id="pvAmt">222,222</span>원 감사합니다!</div>
+      <div class="pv-msg" id="pvMsg">시그 가즈아!</div>
+      <div class="pv-roulette" id="pvRoulette">
+        <span style="color:#46e0d2">• <span style="color:#fff">기여도</span></span>
+        <span style="color:#ffd84d">1 ~ 15배 ◀</span>
+      </div>
     </div>
 
     <div style="margin-top:12px">
       <label>실행할 연출 선택</label>
       <div class="action-grid" id="actionGrid">
-        <button class="action-btn active" data-action="sig_play">🎬 시그 재생<small>사운드+애니+스크린 11개 (25.57초 자동복원)</small></button>
-        <button class="action-btn" data-action="screen_toggle">🖥️ 스크린 토글<small>무대 스크린 11개 ON ↔ OFF</small></button>
+        <button class="action-btn active" data-action="sig_play">🎬 시그 재생<small>사운드+애니+스크린 11개+팝업</small></button>
+        <button class="action-btn" data-action="alert">🔔 알림만 띄우기<small>팝업+룰렛만 테스트</small></button>
+        <button class="action-btn" data-action="confetti">🎉 콘페티 발사<small>FireConfettiServer 연동</small></button>
+        <button class="action-btn" data-action="screen_toggle">🖥️ 스크린 토글<small>무대 스크린 11개 ON↔OFF</small></button>
         <button class="action-btn" data-action="screen_off">⏹ 스크린 복원<small>원래 이미지로 즉시 복귀</small></button>
-        <button class="action-btn" data-action="confetti">🎉 콘페티 발사<small>FireConfettiPair 연동</small></button>
-        <button class="action-btn" data-action="alert">🔔 기본 알림<small>상단 후원 배너 팝업</small></button>
-        <button class="action-btn" data-action="big_alert">🔥 대형 알림<small>골드 대형 배너 + 콘페티</small></button>
-        <button class="action-btn" data-action="sound">🎵 효과음<small>아래 사운드 ID만 재생</small></button>
-        <button class="action-btn" data-action="custom">⚙️ 직접 입력<small>커스텀 action 코드</small></button>
-      </div>
-    </div>
-
-    <div class="grid-2" style="margin-top:10px">
-      <div id="customActionWrap" style="display:none">
-        <label>커스텀 action 이름</label>
-        <input id="customAction" placeholder="예: dance_1" />
-      </div>
-      <div>
-        <label>추가 사운드 ID (선택, rbxassetid 또는 숫자)</label>
-        <input id="soundId" placeholder="비워두면 기본값" />
       </div>
     </div>
 
     <button class="primary" id="sendBtn">▶ 테스트 재생</button>
     <div class="row-actions" style="justify-content:space-between;align-items:center">
       <button class="sec-btn" id="savePresetBtn">＋ 현재 설정 프리셋 저장</button>
-      <span class="sub">로블록스에서 <b>Allow HTTP Requests</b> ON 필수</span>
+      <span class="sub">로블록스 <b>Allow HTTP Requests</b> ON 필수</span>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">
-      <span>⚡ 원클릭 프리셋</span>
-      <span class="sub">누르는 즉시 발사</span>
-    </div>
+    <div class="card-title"><span>⚡ 원클릭 프리셋</span><span class="sub">누르는 즉시 발사</span></div>
     <div class="preset-row" id="presetRow"></div>
   </div>
 
   <div class="card">
-    <div class="card-title">
-      <span>📡 실시간 전송 로그</span>
-      <button class="sec-btn" id="refreshBtn" style="padding:5px 10px">새로고침</button>
-    </div>
-    <div class="log-list" id="logList">
-      <div class="sub">불러오는 중…</div>
-    </div>
-    <div class="muted-note">2초마다 자동 갱신됩니다. 로블록스 서버가 이벤트를 받아 실행하면 ✅ 로블록스 실행됨 으로 바뀝니다.</div>
+    <div class="card-title"><span>📡 실시간 전송 로그</span><button class="sec-btn" id="refreshBtn" style="padding:5px 10px">새로고침</button></div>
+    <div class="log-list" id="logList"><div class="sub">불러오는 중…</div></div>
   </div>
 </div>
 
@@ -227,99 +242,78 @@
     channel: "default",
   };
   const LS_CFG = "roblox_donation_cfg_v1";
-  const LS_PRESETS = "roblox_donation_presets_v1";
-
+  const LS_PRESETS = "roblox_donation_presets_v2";
   const DEFAULT_PRESETS = [
-    { label: "🎬 시그 재생", donor_name: "VIP 후원자", amount: 10000, message: "시그 가즈아!", action: "sig_play", sound_id: "" },
-    { label: "🎉 콘페티", donor_name: "테스트", amount: 5000, message: "축하합니다!", action: "confetti", sound_id: "" },
-    { label: "🖥️ 스크린 토글", donor_name: "운영자", amount: 0, message: "스크린 전환", action: "screen_toggle", sound_id: "" },
-    { label: "⏹ 스크린 복원", donor_name: "운영자", amount: 0, message: "스크린 복원", action: "screen_off", sound_id: "" },
+    { label: "🎬 시그+룰렛", donor_name: "VIP 후원자", amount: 222222, message: "시그 가즈아!", action: "sig_play", sig_image: "", sound_id: "", roulette_enabled: true },
+    { label: "🔔 알림만(룰렛OFF)", donor_name: "테스트", amount: 10000, message: "후원 감사합니다!", action: "alert", sig_image: "", sound_id: "", roulette_enabled: false },
+    { label: "🖥️ 스크린 토글", donor_name: "운영자", amount: 0, message: "", action: "screen_toggle", sig_image: "", sound_id: "", roulette_enabled: false },
   ];
-
   const ACTION_LABELS = {
     sig_play: "🎬 시그 재생",
+    alert: "🔔 알림만",
+    confetti: "🎉 콘페티",
     screen_toggle: "🖥️ 스크린 토글",
     screen_off: "⏹ 스크린 복원",
-    confetti: "🎉 콘페티",
-    alert: "🔔 기본 알림",
-    big_alert: "🔥 대형 알림",
-    sound: "🎵 효과음",
   };
 
+  const $ = (id) => document.getElementById(id);
   let cfg = loadCfg();
   let selectedAction = "sig_play";
   let presets = loadPresets();
 
-  const $ = (id) => document.getElementById(id);
-
   function loadCfg() {
     try {
-      const saved = JSON.parse(localStorage.getItem(LS_CFG) || "{}");
-      return {
-        url: (saved.url || DEFAULTS.url).replace(/\/+$/, ""),
-        key: saved.key || DEFAULTS.key,
-        channel: saved.channel || DEFAULTS.channel,
-      };
-    } catch {
-      return { ...DEFAULTS };
-    }
+      const s = JSON.parse(localStorage.getItem(LS_CFG) || "{}");
+      return { url: (s.url || DEFAULTS.url).replace(/\/+$/, ""), key: s.key || DEFAULTS.key, channel: s.channel || DEFAULTS.channel };
+    } catch { return { ...DEFAULTS }; }
   }
-
   function loadPresets() {
     try {
-      const arr = JSON.parse(localStorage.getItem(LS_PRESETS) || "null");
-      return Array.isArray(arr) && arr.length ? arr : [...DEFAULT_PRESETS];
-    } catch {
-      return [...DEFAULT_PRESETS];
-    }
+      const a = JSON.parse(localStorage.getItem(LS_PRESETS) || "null");
+      return Array.isArray(a) && a.length ? a : [...DEFAULT_PRESETS];
+    } catch { return [...DEFAULT_PRESETS]; }
   }
-
-  function savePresets() {
-    localStorage.setItem(LS_PRESETS, JSON.stringify(presets));
-  }
-
+  function savePresets() { localStorage.setItem(LS_PRESETS, JSON.stringify(presets)); }
   function toast(msg) {
-    const el = $("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    const el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
-
   function headers(extra = {}) {
-    return {
-      apikey: cfg.key,
-      Authorization: "Bearer " + cfg.key,
-      "Content-Type": "application/json",
-      ...extra,
-    };
+    return { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "application/json", ...extra };
   }
-
   function setDot(ok) {
     const d = $("connDot");
     d.style.background = ok ? "var(--green)" : "var(--red)";
     d.style.boxShadow = ok ? "0 0 12px var(--green)" : "0 0 12px var(--red)";
   }
-
-  function syncCfgUI() {
-    $("cfgUrl").value = cfg.url;
-    $("cfgKey").value = cfg.key;
-    $("cfgChannel").value = cfg.channel;
-    $("channelSubtitle").textContent = `채널: ${cfg.channel} · Supabase 실시간 연동`;
-  }
-
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+  function syncCfgUI() {
+    $("cfgUrl").value = cfg.url; $("cfgKey").value = cfg.key; $("cfgChannel").value = cfg.channel;
+    $("channelSubtitle").textContent = `채널: ${cfg.channel} · Supabase 실시간 연동`;
+  }
+  function updatePreview() {
+    $("pvName").textContent = $("donorName").value.trim() || "익명";
+    $("pvAmt").textContent = Math.max(0, Math.floor(Number($("amount").value) || 0)).toLocaleString("ko-KR");
+    $("pvMsg").textContent = $("message").value.trim();
+    $("pvRoulette").style.display = $("rouletteToggle").checked ? "inline-flex" : "none";
+  }
 
-  async function sendEvent(payload) {
+  async function sendEvent(p) {
+    // Pack sig_image & roulette_enabled as JSON inside sound_id so NO extra SQL column migration is required!
+    const meta = JSON.stringify({
+      sound_id: (p.sound_id || "").trim(),
+      sig_image: (p.sig_image || "").trim(),
+      roulette_enabled: p.roulette_enabled !== false,
+    });
     const body = {
       channel: cfg.channel,
-      donor_name: (payload.donor_name || "익명").trim(),
-      amount: Math.max(0, Math.floor(Number(payload.amount) || 0)),
-      message: (payload.message || "").trim(),
-      action: (payload.action || "alert").trim(),
-      sound_id: (payload.sound_id || "").trim(),
+      donor_name: (p.donor_name || "익명").trim(),
+      amount: Math.max(0, Math.floor(Number(p.amount) || 0)),
+      message: (p.message || "").trim(),
+      action: (p.action || "sig_play").trim(),
+      sound_id: meta,
       consumed: false,
     };
     const res = await fetch(`${cfg.url}/rest/v1/donation_events`, {
@@ -328,8 +322,7 @@
       body: JSON.stringify(body),
     });
     if (!res.ok) {
-      const txt = await res.text();
-      setDot(false);
+      const txt = await res.text(); setDot(false);
       throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
     }
     setDot(true);
@@ -339,18 +332,11 @@
 
   async function fetchLogs() {
     try {
-      const q = new URLSearchParams({
-        channel: `eq.${cfg.channel}`,
-        order: "id.desc",
-        limit: "20",
-      });
-      const res = await fetch(`${cfg.url}/rest/v1/donation_events?${q}`, {
-        headers: headers(),
-      });
+      const q = new URLSearchParams({ channel: `eq.${cfg.channel}`, order: "id.desc", limit: "20" });
+      const res = await fetch(`${cfg.url}/rest/v1/donation_events?${q}`, { headers: headers() });
       if (!res.ok) {
-        const txt = await res.text();
-        setDot(false);
-        $("logList").innerHTML = `<div class="sub" style="color:#fca5a5">불러오기 실패 (HTTP ${res.status}) — Supabase에서 <b>donation_schema.sql</b>을 실행했는지 확인해 주세요.<br>${esc(txt.slice(0, 140))}</div>`;
+        const txt = await res.text(); setDot(false);
+        $("logList").innerHTML = `<div class="sub" style="color:#fca5a5">불러오기 실패 (HTTP ${res.status}) — donation_schema.sql 실행 여부를 확인해 주세요.<br>${esc(txt.slice(0, 140))}</div>`;
         return;
       }
       setDot(true);
@@ -360,20 +346,23 @@
         return;
       }
       $("logList").innerHTML = rows.map((r) => {
-        const actLabel = ACTION_LABELS[r.action] || r.action;
-        const badge = r.consumed
-          ? `<span class="badge b-done">✅ 로블록스 실행됨</span>`
-          : `<span class="badge b-wait">⏳ 대기 중</span>`;
+        const badge = r.consumed ? `<span class="badge b-done">✅ 로블록스 실행됨</span>` : `<span class="badge b-wait">⏳ 대기 중</span>`;
         const amt = Number(r.amount || 0).toLocaleString("ko-KR");
-        const t = r.created_at ? new Date(r.created_at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
+        let rTag = "";
+        try {
+          if (typeof r.sound_id === "string" && r.sound_id.startsWith("{")) {
+            const m = JSON.parse(r.sound_id);
+            if (m.roulette_enabled) rTag = `<span class="badge" style="background:rgba(255,216,77,.16);color:#ffd84d">🎰 룰렛ON</span>`;
+          }
+        } catch {}
         return `
           <div class="log-item">
             <div class="log-main">
               <div class="log-top">
-                <span class="badge b-tag">${esc(actLabel)}</span>
-                <span>${esc(r.donor_name)}</span>
-                <span style="color:#fcd34d">${amt}원</span>
-                <span class="sub">${esc(t)}</span>
+                <span class="badge b-tag">${esc(ACTION_LABELS[r.action] || r.action)}</span>
+                ${rTag}
+                <span style="color:#ffd84d">${esc(r.donor_name)}</span>
+                <span>${amt}원</span>
               </div>
               <div class="log-msg">${esc(r.message || "(메시지 없음)")}</div>
             </div>
@@ -389,114 +378,69 @@
   function renderPresets() {
     const row = $("presetRow");
     row.innerHTML = presets.map((p, i) => `
-      <div class="preset-chip" data-i="${i}">
-        <span>${esc(p.label)}</span>
-        <span class="preset-del" data-del="${i}" title="삭제">×</span>
-      </div>
+      <div class="preset-chip" data-i="${i}"><span>${esc(p.label)}</span><span class="preset-del" data-del="${i}">×</span></div>
     `).join("");
     row.querySelectorAll(".preset-chip").forEach((chip) => {
-      chip.addEventListener("click", async (e) => {
+      chip.onclick = async (e) => {
         if (e.target.dataset.del !== undefined) {
-          const idx = Number(e.target.dataset.del);
-          presets.splice(idx, 1);
-          savePresets();
-          renderPresets();
-          return;
+          presets.splice(Number(e.target.dataset.del), 1); savePresets(); renderPresets(); return;
         }
-        const p = presets[Number(chip.dataset.i)];
-        if (!p) return;
-        try { await sendEvent(p); } catch (err) { toast("❌ " + err.message); }
-      });
+        try { await sendEvent(presets[Number(chip.dataset.i)]); } catch (err) { toast("❌ " + err.message); }
+      };
     });
   }
 
-  // Bind UI
+  ["donorName", "amount", "message", "rouletteToggle"].forEach((id) => $(id).addEventListener("input", updatePreview));
+  $("rouletteToggle").addEventListener("change", updatePreview);
   $("toggleSettingsBtn").onclick = () => $("settingsCard").classList.toggle("open");
   $("saveCfgBtn").onclick = () => {
-    cfg = {
-      url: $("cfgUrl").value.trim().replace(/\/+$/, "") || DEFAULTS.url,
-      key: $("cfgKey").value.trim() || DEFAULTS.key,
-      channel: $("cfgChannel").value.trim() || DEFAULTS.channel,
-    };
-    localStorage.setItem(LS_CFG, JSON.stringify(cfg));
-    syncCfgUI();
-    toast("설정을 저장했어요.");
-    fetchLogs();
+    cfg = { url: $("cfgUrl").value.trim().replace(/\/+$/, "") || DEFAULTS.url, key: $("cfgKey").value.trim() || DEFAULTS.key, channel: $("cfgChannel").value.trim() || DEFAULTS.channel };
+    localStorage.setItem(LS_CFG, JSON.stringify(cfg)); syncCfgUI(); toast("저장 완료!"); fetchLogs();
   };
   $("testConnBtn").onclick = async () => {
     $("connResult").textContent = "테스트 중…";
     try {
       const res = await fetch(`${$("cfgUrl").value.trim().replace(/\/+$/, "")}/rest/v1/donation_events?limit=1`, {
-        headers: {
-          apikey: $("cfgKey").value.trim(),
-          Authorization: "Bearer " + $("cfgKey").value.trim(),
-        },
+        headers: { apikey: $("cfgKey").value.trim(), Authorization: "Bearer " + $("cfgKey").value.trim() },
       });
       $("connResult").textContent = res.ok ? `✅ 연결 성공 (HTTP ${res.status})` : `⚠️ HTTP ${res.status}`;
       setDot(res.ok);
-    } catch (err) {
-      $("connResult").textContent = `❌ ${err.message}`;
-      setDot(false);
-    }
+    } catch (err) { $("connResult").textContent = `❌ ${err.message}`; setDot(false); }
   };
-
-  $("amountPills").querySelectorAll(".pill").forEach((btn) => {
-    btn.onclick = () => {
-      $("amountPills").querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      $("amount").value = btn.dataset.amt;
-    };
+  $("amountPills").querySelectorAll(".pill").forEach((b) => {
+    b.onclick = () => { $("amountPills").querySelectorAll(".pill").forEach((x) => x.classList.remove("active")); b.classList.add("active"); $("amount").value = b.dataset.amt; updatePreview(); };
   });
-
-  $("actionGrid").querySelectorAll(".action-btn").forEach((btn) => {
-    btn.onclick = () => {
-      $("actionGrid").querySelectorAll(".action-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      selectedAction = btn.dataset.action;
-      $("customActionWrap").style.display = selectedAction === "custom" ? "block" : "none";
-    };
+  $("actionGrid").querySelectorAll(".action-btn").forEach((b) => {
+    b.onclick = () => { $("actionGrid").querySelectorAll(".action-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); selectedAction = b.dataset.action; };
   });
-
   $("sendBtn").onclick = async () => {
-    const act = selectedAction === "custom" ? ($("customAction").value.trim() || "alert") : selectedAction;
     $("sendBtn").disabled = true;
     try {
       await sendEvent({
         donor_name: $("donorName").value,
         amount: $("amount").value,
         message: $("message").value,
-        action: act,
+        sig_image: $("sigImage").value,
         sound_id: $("soundId").value,
+        roulette_enabled: $("rouletteToggle").checked,
+        action: selectedAction,
       });
-    } catch (err) {
-      toast("❌ 전송 실패: " + err.message);
-    } finally {
-      $("sendBtn").disabled = false;
-    }
+    } catch (err) { toast("❌ 전송 실패: " + err.message); }
+    finally { $("sendBtn").disabled = false; }
   };
-
   $("savePresetBtn").onclick = () => {
-    const act = selectedAction === "custom" ? ($("customAction").value.trim() || "alert") : selectedAction;
-    const label = prompt("프리셋 버튼 이름을 입력하세요:", ACTION_LABELS[act] || act);
+    const label = prompt("프리셋 버튼 이름:", ACTION_LABELS[selectedAction] || selectedAction);
     if (!label) return;
     presets.push({
-      label: label.trim(),
-      donor_name: $("donorName").value.trim(),
-      amount: Number($("amount").value) || 0,
-      message: $("message").value.trim(),
-      action: act,
-      sound_id: $("soundId").value.trim(),
+      label: label.trim(), donor_name: $("donorName").value.trim(), amount: Number($("amount").value) || 0,
+      message: $("message").value.trim(), sig_image: $("sigImage").value.trim(), sound_id: $("soundId").value.trim(),
+      roulette_enabled: $("rouletteToggle").checked, action: selectedAction,
     });
-    savePresets();
-    renderPresets();
-    toast("프리셋을 추가했어요!");
+    savePresets(); renderPresets(); toast("프리셋 저장됨!");
   };
-
   $("refreshBtn").onclick = fetchLogs;
 
-  syncCfgUI();
-  renderPresets();
-  fetchLogs();
+  syncCfgUI(); updatePreview(); renderPresets(); fetchLogs();
   setInterval(fetchLogs, 2000);
 })();
 </script>
