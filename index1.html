@@ -454,7 +454,24 @@
     return JSON.parse(JSON.stringify(DEFAULT_RANK_STATE));
   }
   function savePresets() { localStorage.setItem(LS_PRESETS, JSON.stringify(presets)); }
-  function saveQueue() { localStorage.setItem(LS_QUEUE, JSON.stringify(queue)); }
+  function saveQueue() { localStorage.setItem(LS_QUEUE, JSON.stringify(queue)); syncQueueToRoblox(); }
+  async function syncQueueToRoblox() {
+    const compactQ = JSON.stringify({
+      p: paused ? 1 : 0,
+      n: nowPlaying ? [nowPlaying.item.donor_name, nowPlaying.item.amount, nowPlaying.item.target_bj || ""] : null,
+      q: queue.slice(0, 9).map((it) => [it.donor_name, it.amount, it.target_bj || "", it.skipped ? 1 : 0]),
+    }).slice(0, 295);
+    try {
+      await fetch(`${cfg.url}/rest/v1/donation_events`, {
+        method: "POST",
+        headers: headers({ Prefer: "return=representation" }),
+        body: JSON.stringify({
+          channel: cfg.channel, donor_name: "SYSTEM", amount: 0,
+          message: compactQ, action: "queue_sync", sound_id: "", consumed: false,
+        }),
+      });
+    } catch {}
+  }
   function saveRankState() { localStorage.setItem(LS_RANK, JSON.stringify(rankState)); }
   function toast(msg) {
     const el = $("toast"); el.textContent = msg; el.classList.add("show");
@@ -862,7 +879,7 @@
       const res = await fetch(`${cfg.url}/rest/v1/donation_events?${q}`, { headers: headers() });
       if (!res.ok) return;
       setDot(true);
-      const rows = (await res.json()).filter((r) => r.action !== "rank_sync");
+      const rows = (await res.json()).filter((r) => r.action !== "rank_sync" && r.action !== "queue_sync");
       if (!rows.length) { $("logList").innerHTML = `<div class="sub">로그 없음</div>`; return; }
       $("logList").innerHTML = rows.map((r) => `
         <div class="log-item">
@@ -944,7 +961,7 @@
     saveRankState(); renderRankBoard(); syncRankToRoblox(false); toast(`✅ 추가: ${nm}`);
   };
   $("rbNewName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("rbAddBtn").click(); });
-  $("pauseBtn").onclick = () => { paused = !paused; if (!paused && !nowPlaying && queue.length) startNextFromQueue(); tickQueue(); };
+  $("pauseBtn").onclick = () => { paused = !paused; syncQueueToRoblox(); if (!paused && !nowPlaying && queue.length) startNextFromQueue(); tickQueue(); };
   $("nextNowBtn").onclick = () => { if (!nowPlaying && queue.length) { paused = false; startNextFromQueue(); } };
   $("clearQueueBtn").onclick = () => {
     if (!queue.length || !confirm("대기열을 비울까요? (대기 중이던 금액도 직급표에서 차감됩니다)")) return;
