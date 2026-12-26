@@ -708,18 +708,34 @@
       target_bj: (raw.target_bj || "").trim(),
       skipped: false,
     };
-    queue.push(item);
-    saveQueue();
-
     // IMMEDIATELY add to rank board & sync!
     if (item.target_bj && item.amount > 0) {
       adjustMemberScore(item.target_bj, item.amount);
       syncRankToRoblox(false);
     }
-    renderQueue();
 
-    if (!nowPlaying && !paused) await startNextFromQueue();
-    else if (paused) toast(`⏸ 정지 중 — 대기열 #${queue.length} (직급표 즉시 반영됨)`);
+    // If idle and not paused: go STRAIGHT to nowPlaying (NEVER enters queue!)
+    if (!nowPlaying && !paused) {
+      nowPlaying = { item, startedAt: Date.now(), durationSec: ACTION_DURATION[item.action] || 25.57 };
+      syncQueueToRoblox(); // SINGLE atomic sync: now=[item], q=[...]
+      renderQueue();
+      try {
+        await dispatchToSupabase(item);
+        toast(`▶ 송출: ${item.donor_name} (${item.amount.toLocaleString("ko-KR")}원)`);
+      } catch (err) {
+        toast("❌ 전송 실패: " + err.message);
+        nowPlaying = null;
+        syncQueueToRoblox();
+      }
+      renderQueue();
+      return;
+    }
+
+    // Otherwise busy or paused: ONLY enters queue!
+    queue.push(item);
+    saveQueue();
+    renderQueue();
+    if (paused) toast(`⏸ 정지 중 — 대기열 #${queue.length} (직급표 즉시 반영됨)`);
     else toast(`📋 대기열 #${queue.length} 추가 (직급표 즉시 반영됨)`);
   }
 
