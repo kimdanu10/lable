@@ -350,7 +350,10 @@
       <div class="card">
         <div class="card-title">
           <span>📋 시그 대기열 (<span id="queueCount">0</span>건)</span>
-          <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <label style="display:flex;align-items:center;gap:4px;margin:0;cursor:pointer;color:#e2e8f0;font-size:11.5px;font-weight:700">
+              <input type="checkbox" id="qHudToggle" style="width:15px;height:15px;accent-color:#3b82f6" checked /> GUI ON
+            </label>
             <button class="ctrl-btn pause" id="pauseBtn">⏸ 시그 정지</button>
             <button class="ctrl-btn" id="nextNowBtn">⏭ 다음</button>
             <button class="ctrl-btn danger" id="clearQueueBtn">비우기</button>
@@ -413,7 +416,11 @@
   let presets = loadPresets();
   let queue = loadQueue();
   let rankState = loadRankState();
-  let paused = false;
+  const LS_QOPT = "roblox_donation_qopt_v1";
+  let qOpt = (() => { try { return JSON.parse(localStorage.getItem(LS_QOPT) || "{}"); } catch { return {}; } })();
+  let paused = qOpt.paused === true;
+  let queueHudVisible = qOpt.hud !== false;
+  function saveQOpt() { localStorage.setItem(LS_QOPT, JSON.stringify({ paused, hud: queueHudVisible })); }
   let nowPlaying = null;
   let editingId = null;
   let pvSpinning = false;
@@ -458,10 +465,11 @@
   async function syncQueueToRoblox() {
     const qArr = queue.slice(0, 9).map((it) => [String(it.donor_name).slice(0, 12), Number(it.amount) || 0, String(it.target_bj || "").slice(0, 10), it.skipped ? 1 : 0]);
     const nArr = nowPlaying ? [String(nowPlaying.item.donor_name).slice(0, 12), Number(nowPlaying.item.amount) || 0, String(nowPlaying.item.target_bj || "").slice(0, 10)] : null;
-    let compactQ = JSON.stringify({ p: paused ? 1 : 0, n: nArr, q: qArr });
+    const vFlag = queueHudVisible ? 1 : 0;
+    let compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, n: nArr, q: qArr });
     while (compactQ.length > 298 && qArr.length > 0) {
       qArr.pop();
-      compactQ = JSON.stringify({ p: paused ? 1 : 0, n: nArr, q: qArr });
+      compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, n: nArr, q: qArr });
     }
     try {
       await fetch(`${cfg.url}/rest/v1/donation_events`, {
@@ -715,8 +723,8 @@
     else toast(`📋 대기열 #${queue.length} 추가 (직급표 즉시 반영됨)`);
   }
 
-  async function startNextFromQueue() {
-    if (nowPlaying || !queue.length) return;
+  async function startNextFromQueue(force = false) {
+    if (nowPlaying || !queue.length || (paused && !force)) return;
     const item = queue.shift();
     saveQueue();
     if (editingId === item.id) editingId = null;
@@ -736,6 +744,8 @@
     const pBtn = $("pauseBtn");
     pBtn.textContent = paused ? "▶ 재개" : "⏸ 시그 정지";
     pBtn.className = "ctrl-btn " + (paused ? "resume" : "pause");
+    $("sendBtn").textContent = paused ? "📋 대기열에 추가 (정지 중 — 자동 재생 안 됨)" : "▶ 재생 / 대기열 추가";
+    $("qHudToggle").checked = queueHudVisible;
 
     if (nowPlaying) {
       const elapsed = (Date.now() - nowPlaying.startedAt) / 1000;
@@ -964,8 +974,8 @@
     saveRankState(); renderRankBoard(); syncRankToRoblox(false); toast(`✅ 추가: ${nm}`);
   };
   $("rbNewName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("rbAddBtn").click(); });
-  $("pauseBtn").onclick = () => { paused = !paused; syncQueueToRoblox(); if (!paused && !nowPlaying && queue.length) startNextFromQueue(); tickQueue(); };
-  $("nextNowBtn").onclick = () => { if (!nowPlaying && queue.length) { paused = false; startNextFromQueue(); } };
+  $("pauseBtn").onclick = () => { paused = !paused; saveQOpt(); syncQueueToRoblox(); if (!paused && !nowPlaying && queue.length) startNextFromQueue(); tickQueue(); };
+  $("nextNowBtn").onclick = () => { if (!nowPlaying && queue.length) { paused = false; saveQOpt(); startNextFromQueue(true); } };
   $("clearQueueBtn").onclick = () => {
     if (!queue.length || !confirm("대기열을 비울까요? (대기 중이던 금액도 직급표에서 차감됩니다)")) return;
     queue.forEach((it) => { if (it.target_bj && it.amount > 0) adjustMemberScore(it.target_bj, -it.amount); });
@@ -973,6 +983,7 @@
   };
   $("refreshBtn").onclick = fetchLogs;
 
+  $("qHudToggle").onchange = () => { queueHudVisible = $("qHudToggle").checked; saveQOpt(); syncQueueToRoblox(); toast(queueHudVisible ? "📺 대기열 GUI ON" : "⏹ 대기열 GUI OFF"); };
   syncCfgUI(); updatePreview(); renderPresets(); renderRankBoard(); renderQueue(); fetchLogs(); tickQueue(); syncQueueToRoblox();
   setInterval(tickQueue, 250);
   setInterval(fetchLogs, 3000);
