@@ -456,11 +456,13 @@
   function savePresets() { localStorage.setItem(LS_PRESETS, JSON.stringify(presets)); }
   function saveQueue() { localStorage.setItem(LS_QUEUE, JSON.stringify(queue)); syncQueueToRoblox(); }
   async function syncQueueToRoblox() {
-    const compactQ = JSON.stringify({
-      p: paused ? 1 : 0,
-      n: nowPlaying ? [nowPlaying.item.donor_name, nowPlaying.item.amount, nowPlaying.item.target_bj || ""] : null,
-      q: queue.slice(0, 9).map((it) => [it.donor_name, it.amount, it.target_bj || "", it.skipped ? 1 : 0]),
-    }).slice(0, 295);
+    const qArr = queue.slice(0, 9).map((it) => [String(it.donor_name).slice(0, 12), Number(it.amount) || 0, String(it.target_bj || "").slice(0, 10), it.skipped ? 1 : 0]);
+    const nArr = nowPlaying ? [String(nowPlaying.item.donor_name).slice(0, 12), Number(nowPlaying.item.amount) || 0, String(nowPlaying.item.target_bj || "").slice(0, 10)] : null;
+    let compactQ = JSON.stringify({ p: paused ? 1 : 0, n: nArr, q: qArr });
+    while (compactQ.length > 298 && qArr.length > 0) {
+      qArr.pop();
+      compactQ = JSON.stringify({ p: paused ? 1 : 0, n: nArr, q: qArr });
+    }
     try {
       await fetch(`${cfg.url}/rest/v1/donation_events`, {
         method: "POST",
@@ -719,6 +721,7 @@
     saveQueue();
     if (editingId === item.id) editingId = null;
     nowPlaying = { item, startedAt: Date.now(), durationSec: ACTION_DURATION[item.action] || 25.57 };
+    syncQueueToRoblox();
     renderQueue();
     try {
       await dispatchToSupabase(item);
@@ -744,7 +747,7 @@
       if (elapsed >= nowPlaying.durationSec) {
         nowPlaying = null; npBar.style.width = "0%";
         if (!paused && queue.length > 0) startNextFromQueue();
-        else renderQueue();
+        else { syncQueueToRoblox(); renderQueue(); }
       }
     } else {
       npBar.style.width = "0%";
@@ -970,7 +973,7 @@
   };
   $("refreshBtn").onclick = fetchLogs;
 
-  syncCfgUI(); updatePreview(); renderPresets(); renderRankBoard(); renderQueue(); fetchLogs(); tickQueue();
+  syncCfgUI(); updatePreview(); renderPresets(); renderRankBoard(); renderQueue(); fetchLogs(); tickQueue(); syncQueueToRoblox();
   setInterval(tickQueue, 250);
   setInterval(fetchLogs, 3000);
 })();
