@@ -119,8 +119,17 @@
   .queue-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
   .q-item{
     background:var(--panel-2);border:1.5px solid var(--border);border-radius:13px;padding:11px 12px;
-    display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s;
+    display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s,opacity .15s;
   }
+  .q-item.dragging{opacity:.42}
+  .q-item.drag-over-top{border-top:3px solid #ffd84d}
+  .q-item.drag-over-bot{border-bottom:3px solid #ffd84d}
+  .drag-handle{
+    cursor:grab;color:#64748b;font-size:16px;font-weight:900;line-height:1;
+    padding:4px 6px 4px 2px;user-select:none;letter-spacing:-2px;
+  }
+  .drag-handle:hover{color:#ffd84d}
+  .drag-handle:active{cursor:grabbing}
   /* 스킵 체크 시 발광 테두리! (재생/순서에는 영향 없음) */
   .q-item.skipped{
     border-color:#facc15;
@@ -618,8 +627,9 @@
         </div>` : "";
 
       return `
-        <div class="q-item${q.skipped ? " skipped" : ""}" data-qid="${q.id}">
+        <div class="q-item${q.skipped ? " skipped" : ""}" data-qid="${q.id}" draggable="${isEditing ? "false" : "true"}">
           <div class="q-row">
+            <span class="drag-handle" title="끌어서 순서 변경">⋮⋮</span>
             <div class="q-left">
               <div class="q-title">
                 <span class="badge b-tag">#${idx + 1}</span>
@@ -643,6 +653,51 @@
           ${editHtml}
         </div>`;
     }).join("");
+
+    // Drag-and-drop reorder
+    let dragSrcIdx = -1;
+    list.querySelectorAll(".q-item").forEach((card, cardIdx) => {
+      card.addEventListener("dragstart", (e) => {
+        if (editingId === card.dataset.qid) { e.preventDefault(); return; }
+        dragSrcIdx = cardIdx;
+        card.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(cardIdx));
+      });
+      card.addEventListener("dragend", () => {
+        dragSrcIdx = -1;
+        list.querySelectorAll(".q-item").forEach((el) => {
+          el.classList.remove("dragging", "drag-over-top", "drag-over-bot");
+        });
+      });
+      card.addEventListener("dragover", (e) => {
+        if (dragSrcIdx === -1 || dragSrcIdx === cardIdx) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        const rect = card.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        card.classList.toggle("drag-over-top", e.clientY < midY);
+        card.classList.toggle("drag-over-bot", e.clientY >= midY);
+      });
+      card.addEventListener("dragleave", () => {
+        card.classList.remove("drag-over-top", "drag-over-bot");
+      });
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const fromIdx = dragSrcIdx;
+        if (fromIdx === -1 || fromIdx === cardIdx) return;
+        const rect = card.getBoundingClientRect();
+        const insertAfter = e.clientY >= rect.top + rect.height / 2;
+        const [moved] = queue.splice(fromIdx, 1);
+        let toIdx = cardIdx;
+        if (fromIdx < cardIdx) toIdx -= 1;
+        if (insertAfter) toIdx += 1;
+        queue.splice(toIdx, 0, moved);
+        saveQueue();
+        renderQueue();
+        toast(`순서 변경됨 (#${toIdx + 1}번)`);
+      });
+    });
 
     // Bind queue controls
     list.querySelectorAll("[data-act]").forEach((el) => {
