@@ -464,13 +464,19 @@
   function savePresets() { localStorage.setItem(LS_PRESETS, JSON.stringify(presets)); }
   function saveQueue() { localStorage.setItem(LS_QUEUE, JSON.stringify(queue)); syncQueueToRoblox(); }
   async function syncQueueToRoblox() {
-    const qArr = queue.slice(0, 9).map((it) => [String(it.donor_name).slice(0, 12), Number(it.amount) || 0, String(it.target_bj || "").slice(0, 10), it.skipped ? 1 : 0, String(it.message || "").slice(0, 18)]);
-    const nArr = nowPlaying ? [String(nowPlaying.item.donor_name).slice(0, 12), Number(nowPlaying.item.amount) || 0, String(nowPlaying.item.target_bj || "").slice(0, 10), String(nowPlaying.item.message || "").slice(0, 18)] : null;
+    const qArr = queue.slice(0, 20).map((it) => [String(it.donor_name).slice(0, 10), Number(it.amount) || 0, String(it.target_bj || "").slice(0, 8), it.skipped ? 1 : 0, String(it.message || "").slice(0, 14)]);
+    const nArr = nowPlaying ? [String(nowPlaying.item.donor_name).slice(0, 10), Number(nowPlaying.item.amount) || 0, String(nowPlaying.item.target_bj || "").slice(0, 8), String(nowPlaying.item.message || "").slice(0, 14)] : null;
     const vFlag = queueHudVisible ? 1 : 0;
-    let compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, n: nArr, q: qArr });
+    const tCount = queue.length;
+    let compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, t: tCount, n: nArr, q: qArr });
+    // First shorten messages from the back so ALL queue items still fit under 298 chars!
+    for (let i = qArr.length - 1; i >= 0 && compactQ.length > 298; i--) {
+      qArr[i][4] = "";
+      compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, t: tCount, n: nArr, q: qArr });
+    }
     while (compactQ.length > 298 && qArr.length > 0) {
       qArr.pop();
-      compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, n: nArr, q: qArr });
+      compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, t: tCount, n: nArr, q: qArr });
     }
     try {
       await fetch(`${cfg.url}/rest/v1/donation_events`, {
