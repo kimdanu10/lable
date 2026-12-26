@@ -192,6 +192,16 @@
     opacity:0;pointer-events:none;transition:.2s;z-index:50;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Rank Board (Excel Broadcast Gradient!) */
+  .rb-table{width:100%;border-collapse:collapse;border:1.5px solid #dce0e8;overflow:hidden;border-radius:6px;margin-top:10px;font-variant-numeric:tabular-nums}
+  .rb-table th{background:#08080c;color:#fff;font-size:12px;font-weight:900;padding:6px 8px;border-bottom:1px solid #333}
+  .rb-table td{padding:6px 8px;font-size:13px;font-weight:800;border-bottom:1px solid rgba(0,0,0,.22)}
+  .rb-num{text-align:right;white-space:nowrap}
+  .rb-ctr{text-align:center}
+  .rb-bj-row{display:grid;grid-template-columns:1.2fr .9fr .9fr auto;gap:6px;align-items:center;margin-top:6px}
+  @media (max-width:560px){.rb-bj-row{grid-template-columns:1fr 1fr}}
+  .rb-bj-row input{padding:7px 9px;font-size:13px}
 </style>
 </head>
 <body>
@@ -218,6 +228,44 @@
       <button class="sec-btn" id="saveCfgBtn">저장</button>
       <button class="sec-btn" id="testConnBtn">연결 테스트</button>
       <span class="sub" id="connResult" style="align-self:center"></span>
+    </div>
+  </div>
+
+
+  <!-- RANK BOARD (Excel Broadcast!) -->
+  <div class="card">
+    <div class="card-title">
+      <span>🏆 직급표 관리 & 미리보기</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:#e2e8f0;font-size:12px;font-weight:700">
+          <input type="checkbox" id="rbVisibleToggle" style="width:16px;height:16px;accent-color:#3b82f6" /> 로블록스 GUI ON
+        </label>
+        <button class="ctrl-btn" id="rbSyncBtn">🔄 로블록스 동기화</button>
+        <button class="ctrl-btn danger" id="rbResetBtn">점수 0 초기화</button>
+      </div>
+    </div>
+
+    <table class="rb-table">
+      <thead>
+        <tr><th style="width:48px">순위</th><th>직급 / BJ</th><th style="width:92px;text-align:right">후원금액</th><th style="width:92px;text-align:right">기여도</th></tr>
+      </thead>
+      <tbody id="rbPreviewBody"></tbody>
+    </table>
+
+    <div style="margin-top:12px">
+      <label>순위별 직급 설정 (쉼표로 구분 · 1위부터 순서대로)</label>
+      <input id="rbRanksInput" placeholder="부장,차장,과장,계장,비서실장,대리,선임사원,주임,사원,수습" />
+    </div>
+
+    <div style="margin-top:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+        <label style="margin:0">BJ 명단 (후원금액 · 기여도 직접 수정 가능)</label>
+        <div style="display:flex;gap:6px">
+          <input id="rbNewName" placeholder="새 BJ 닉네임" style="width:150px;padding:6px 10px;font-size:13px" />
+          <button class="ctrl-btn" id="rbAddBtn">＋ BJ 추가</button>
+        </div>
+      </div>
+      <div id="rbMemberList"></div>
     </div>
   </div>
 
@@ -272,6 +320,13 @@
           <button class="pill active" data-amt="222222">222,222</button>
         </div>
       </div>
+    </div>
+
+    <div style="margin-top:10px">
+      <label>대상 BJ 선택 (선택 시 후원금액·기여도 자동 합산 · 배수 보너스 반영)</label>
+      <select id="targetBjSelect" style="width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit">
+        <option value="">(선택 안 함)</option>
+      </select>
     </div>
 
     <div style="margin-top:12px">
@@ -357,6 +412,12 @@
   const LS_CFG = "roblox_donation_cfg_v1";
   const LS_PRESETS = "roblox_donation_presets_v2";
   const LS_QUEUE = "roblox_donation_queue_v1";
+  const LS_RANK = "roblox_donation_rank_v1";
+  const DEFAULT_RANK_STATE = {
+    visible: false,
+    ranks: ["부장", "차장", "과장", "계장", "비서실장", "대리", "선임사원", "주임", "사원", "수습"],
+    members: [],
+  };
   const DEFAULT_PRESETS = [
     { label: "🎬 시그+룰렛", donor_name: "VIP 후원자", amount: 222222, message: "시그 가즈아!", action: "sig_play", sig_image: "", sound_id: "", roulette_enabled: true },
     { label: "🔔 알림만(룰렛OFF)", donor_name: "테스트", amount: 10000, message: "후원 감사합니다!", action: "alert", sig_image: "", sound_id: "", roulette_enabled: false },
@@ -389,6 +450,7 @@
   let selectedAction = "sig_play";
   let presets = loadPresets();
   let queue = loadQueue();
+  let rankState = loadRankState();
   let paused = false;
   let nowPlaying = null; // { item, startedAt, durationSec }
   let editingId = null;
@@ -415,6 +477,116 @@
   }
   function savePresets() { localStorage.setItem(LS_PRESETS, JSON.stringify(presets)); }
   function saveQueue() { localStorage.setItem(LS_QUEUE, JSON.stringify(queue)); }
+  function loadRankState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_RANK) || "null");
+      if (s && Array.isArray(s.members) && Array.isArray(s.ranks)) return s;
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_RANK_STATE));
+  }
+  function saveRankState() { localStorage.setItem(LS_RANK, JSON.stringify(rankState)); }
+  function rbRowColors(idx, total) {
+    if (total <= 1) return { bg: "rgb(0,38,178)", fg: "#ffffff" };
+    const t = idx / (total - 1);
+    if (t <= 0.45) {
+      const k = t / 0.45;
+      return { bg: `rgb(${Math.round(0 + 110*k)},${Math.round(38 + 97*k)},${Math.round(178 + 62*k)})`, fg: "#ffffff" };
+    } else if (t <= 0.65) {
+      const k = (t - 0.45) / 0.2;
+      return { bg: `rgb(${Math.round(252 - 2*k)},${Math.round(236 - 44*k)},${Math.round(236 - 48*k)})`, fg: "#14141c" };
+    } else {
+      const k = (t - 0.65) / 0.35;
+      return { bg: `rgb(${Math.round(248 - 32*k)},${Math.round(120 - 110*k)},${Math.round(110 - 102*k)})`, fg: "#ffffff" };
+    }
+  }
+  function sortedMembersCopy() {
+    return [...rankState.members].sort((a, b) => (b.contrib - a.contrib) || (b.donation - a.donation));
+  }
+  function renderRankBoard() {
+    $("rbVisibleToggle").checked = !!rankState.visible;
+    $("rbRanksInput").value = rankState.ranks.join(", ");
+
+    // Preview table
+    const sorted = sortedMembersCopy();
+    const tbody = $("rbPreviewBody");
+    if (!sorted.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="rb-ctr sub" style="background:#141925;padding:12px">아래에서 BJ를 추가해 주세요!</td></tr>`;
+    } else {
+      tbody.innerHTML = sorted.map((m, i) => {
+        const c = rbRowColors(i, sorted.length);
+        const rName = rankState.ranks[i] || `순위${i + 1}`;
+        return `<tr style="background:${c.bg};color:${c.fg}">
+          <td class="rb-ctr">${i + 1}</td>
+          <td>[${esc(rName)}] ${esc(m.name)}</td>
+          <td class="rb-num">${Number(m.donation || 0).toLocaleString("ko-KR")}</td>
+          <td class="rb-num">${Number(m.contrib || 0).toLocaleString("ko-KR")}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // Target BJ dropdown
+    const sel = $("targetBjSelect");
+    const prevVal = sel.value;
+    sel.innerHTML = `<option value="">(선택 안 함)</option>` + rankState.members.map((m) =>
+      `<option value="${esc(m.name)}">${esc(m.name)}</option>`
+    ).join("");
+    if (rankState.members.some((m) => m.name === prevVal)) sel.value = prevVal;
+
+    // Editable member list
+    const mList = $("rbMemberList");
+    mList.innerHTML = rankState.members.map((m, i) => `
+      <div class="rb-bj-row" data-midx="${i}">
+        <input data-mf="name" value="${esc(m.name)}" title="BJ 이름" />
+        <input data-mf="donation" type="number" value="${m.donation || 0}" title="후원금액" />
+        <input data-mf="contrib" type="number" value="${m.contrib || 0}" title="기여도" />
+        <button class="q-btn del" data-mdel="${i}">삭제</button>
+      </div>
+    `).join("");
+
+    mList.querySelectorAll("[data-mf]").forEach((inp) => {
+      inp.onchange = () => {
+        const idx = Number(inp.closest(".rb-bj-row").dataset.midx);
+        const f = inp.dataset.mf;
+        if (f === "name") rankState.members[idx].name = inp.value.trim() || "BJ";
+        else rankState.members[idx][f] = Math.max(0, Math.floor(Number(inp.value) || 0));
+        saveRankState(); renderRankBoard();
+      };
+    });
+    mList.querySelectorAll("[data-mdel]").forEach((btn) => {
+      btn.onclick = () => {
+        rankState.members.splice(Number(btn.dataset.mdel), 1);
+        saveRankState(); renderRankBoard();
+        syncRankToRoblox(false);
+      };
+    });
+  }
+  async function syncRankToRoblox(showMsg = true) {
+    const payload = {
+      channel: cfg.channel,
+      donor_name: "SYSTEM",
+      amount: 0,
+      message: "",
+      action: "rank_sync",
+      sound_id: JSON.stringify({
+        visible: !!rankState.visible,
+        ranks: rankState.ranks,
+        members: rankState.members,
+      }),
+      consumed: false,
+    };
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/donation_events`, {
+        method: "POST",
+        headers: headers({ Prefer: "return=representation" }),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setDot(true);
+      if (showMsg) toast(rankState.visible ? "📺 직급표 ON 동기화 완료!" : "⏹ 직급표 OFF 동기화 완료!");
+    } catch (err) {
+      if (showMsg) toast("❌ 직급표 동기화 실패: " + err.message);
+    }
+  }
   function toast(msg) {
     const el = $("toast"); el.textContent = msg; el.classList.add("show");
     clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600);
@@ -485,6 +657,7 @@
       sound_id: (p.sound_id || "").trim(),
       sig_image: (p.sig_image || "").trim(),
       roulette_enabled: p.roulette_enabled !== false,
+      target_bj: (p.target_bj || "").trim(),
     });
     const body = {
       channel: cfg.channel,
@@ -525,6 +698,7 @@
       sig_image: (raw.sig_image || "").trim(),
       sound_id: (raw.sound_id || "").trim(),
       roulette_enabled: raw.roulette_enabled !== false,
+      target_bj: (raw.target_bj || "").trim(),
       skipped: false, // 시각적 표시 전용! (건너뛰고 다른 시그 틀지 않음)
     };
     queue.push(item);
@@ -548,6 +722,14 @@
     const durationSec = ACTION_DURATION[item.action] || 25.57;
     nowPlaying = { item, startedAt: Date.now(), durationSec };
     renderQueue();
+    if (item.target_bj && item.amount > 0) {
+      const m = rankState.members.find((x) => x.name === item.target_bj);
+      if (m) {
+        m.donation = (Number(m.donation) || 0) + item.amount;
+        m.contrib = (Number(m.contrib) || 0) + item.amount;
+        saveRankState(); renderRankBoard();
+      }
+    }
     try {
       await dispatchToSupabase(item);
       toast(`▶ 송출 시작: ${item.donor_name} (${item.amount.toLocaleString("ko-KR")}원)`);
@@ -822,6 +1004,7 @@
         sig_image: $("sigImage").value,
         sound_id: $("soundId").value,
         roulette_enabled: $("rouletteToggle").checked,
+        target_bj: $("targetBjSelect").value,
         action: selectedAction,
       });
     } catch (err) { toast("❌ 전송 실패: " + err.message); }
@@ -860,7 +1043,33 @@
   };
   $("refreshBtn").onclick = fetchLogs;
 
-  syncCfgUI(); updatePreview(); renderPresets(); renderQueue(); fetchLogs(); tickQueue();
+  $("rbVisibleToggle").onchange = () => {
+    rankState.visible = $("rbVisibleToggle").checked;
+    saveRankState();
+    syncRankToRoblox(true);
+  };
+  $("rbSyncBtn").onclick = () => syncRankToRoblox(true);
+  $("rbResetBtn").onclick = () => {
+    if (!confirm("모든 BJ의 후원금액·기여도를 0으로 초기화할까요?")) return;
+    rankState.members.forEach((m) => { m.donation = 0; m.contrib = 0; });
+    saveRankState(); renderRankBoard(); syncRankToRoblox(true);
+  };
+  $("rbRanksInput").onchange = () => {
+    rankState.ranks = $("rbRanksInput").value.split(",").map((s) => s.trim()).filter(Boolean);
+    saveRankState(); renderRankBoard(); syncRankToRoblox(false);
+  };
+  $("rbAddBtn").onclick = () => {
+    const nm = $("rbNewName").value.trim();
+    if (!nm) return;
+    if (rankState.members.some((m) => m.name === nm)) { toast("이미 등록된 BJ예요!"); return; }
+    rankState.members.push({ name: nm, donation: 0, contrib: 0 });
+    $("rbNewName").value = "";
+    saveRankState(); renderRankBoard(); syncRankToRoblox(false);
+    toast(`✅ BJ 추가: ${nm}`);
+  };
+  $("rbNewName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("rbAddBtn").click(); });
+
+  syncCfgUI(); updatePreview(); renderPresets(); renderRankBoard(); renderQueue(); fetchLogs(); tickQueue();
   setInterval(tickQueue, 250);
   setInterval(fetchLogs, 2500);
 })();
