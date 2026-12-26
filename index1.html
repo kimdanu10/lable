@@ -392,6 +392,7 @@
   const LS_PRESETS = "roblox_donation_presets_v2";
   const LS_QUEUE = "roblox_donation_queue_v1";
   const LS_RANK = "roblox_donation_rank_v2";
+  const LS_LAST_BONUS = "roblox_donation_last_bonus_id";
   const DEFAULT_RANK_STATE = {
     visible: false,
     ranks: ["부장", "차장", "과장", "계장", "비서실장", "대리", "선임사원", "주임", "사원", "수습"],
@@ -903,11 +904,29 @@
 
   async function fetchLogs() {
     try {
-      const q = new URLSearchParams({ channel: `eq.${cfg.channel}`, order: "id.desc", limit: "12" });
+      const q = new URLSearchParams({ channel: `eq.${cfg.channel}`, order: "id.desc", limit: "25" });
       const res = await fetch(`${cfg.url}/rest/v1/donation_events?${q}`, { headers: headers() });
       if (!res.ok) return;
       setDot(true);
-      const rows = (await res.json()).filter((r) => r.action !== "rank_sync" && r.action !== "queue_sync");
+      const allRows = await res.json();
+      // Apply any new roulette rank_bonus rows into localStorage permanently!
+      let lastBid = Number(localStorage.getItem(LS_LAST_BONUS) || 0);
+      let bonusAdded = false;
+      const bonusRows = allRows.filter((r) => r.action === "rank_bonus" && Number(r.id) > lastBid).sort((a, b) => a.id - b.id);
+      bonusRows.forEach((br) => {
+        const m = rankState.members.find((x) => x.name === br.donor_name);
+        if (m) {
+          m.contrib = Math.max(0, (Number(m.contrib) || 0) + (Number(br.amount) || 0));
+          bonusAdded = true;
+          toast(`🎰 보너스 반영: ${br.donor_name} +${Number(br.amount).toLocaleString("ko-KR")} (${br.message || ""})`);
+        }
+        if (Number(br.id) > lastBid) lastBid = Number(br.id);
+      });
+      if (bonusRows.length) {
+        localStorage.setItem(LS_LAST_BONUS, String(lastBid));
+        if (bonusAdded) { saveRankState(); renderRankBoard(); }
+      }
+      const rows = allRows.filter((r) => r.action !== "rank_sync" && r.action !== "queue_sync" && r.action !== "rank_bonus");
       if (!rows.length) { $("logList").innerHTML = `<div class="sub">로그 없음</div>`; return; }
       $("logList").innerHTML = rows.map((r) => `
         <div class="log-item">
@@ -999,7 +1018,7 @@
   $("refreshBtn").onclick = fetchLogs;
 
   $("qHudToggle").onchange = () => { queueHudVisible = $("qHudToggle").checked; saveQOpt(); syncQueueToRoblox(); toast(queueHudVisible ? "📺 대기열 GUI ON" : "⏹ 대기열 GUI OFF"); };
-  syncCfgUI(); updatePreview(); renderPresets(); renderRankBoard(); renderQueue(); fetchLogs(); tickQueue(); syncQueueToRoblox();
+  syncCfgUI(); updatePreview(); renderPresets(); renderRankBoard(); renderQueue(); fetchLogs(); tickQueue(); syncQueueToRoblox(); if (rankState.members.length) syncRankToRoblox(false);
   setInterval(tickQueue, 250);
   setInterval(fetchLogs, 3000);
 })();
