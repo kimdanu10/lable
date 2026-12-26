@@ -463,8 +463,8 @@
   function savePresets() { localStorage.setItem(LS_PRESETS, JSON.stringify(presets)); }
   function saveQueue() { localStorage.setItem(LS_QUEUE, JSON.stringify(queue)); syncQueueToRoblox(); }
   async function syncQueueToRoblox() {
-    const qArr = queue.slice(0, 9).map((it) => [String(it.donor_name).slice(0, 12), Number(it.amount) || 0, String(it.target_bj || "").slice(0, 10), it.skipped ? 1 : 0]);
-    const nArr = nowPlaying ? [String(nowPlaying.item.donor_name).slice(0, 12), Number(nowPlaying.item.amount) || 0, String(nowPlaying.item.target_bj || "").slice(0, 10)] : null;
+    const qArr = queue.slice(0, 9).map((it) => [String(it.donor_name).slice(0, 12), Number(it.amount) || 0, String(it.target_bj || "").slice(0, 10), it.skipped ? 1 : 0, String(it.message || "").slice(0, 18)]);
+    const nArr = nowPlaying ? [String(nowPlaying.item.donor_name).slice(0, 12), Number(nowPlaying.item.amount) || 0, String(nowPlaying.item.target_bj || "").slice(0, 10), String(nowPlaying.item.message || "").slice(0, 18)] : null;
     const vFlag = queueHudVisible ? 1 : 0;
     let compactQ = JSON.stringify({ p: paused ? 1 : 0, v: vFlag, n: nArr, q: qArr });
     while (compactQ.length > 298 && qArr.length > 0) {
@@ -726,10 +726,9 @@
   async function startNextFromQueue(force = false) {
     if (nowPlaying || !queue.length || (paused && !force)) return;
     const item = queue.shift();
-    saveQueue();
     if (editingId === item.id) editingId = null;
     nowPlaying = { item, startedAt: Date.now(), durationSec: ACTION_DURATION[item.action] || 25.57 };
-    syncQueueToRoblox();
+    saveQueue(); // calls syncQueueToRoblox() ONCE with nowPlaying already populated!
     renderQueue();
     try {
       await dispatchToSupabase(item);
