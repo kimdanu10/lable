@@ -561,17 +561,18 @@
     });
   }
   async function syncRankToRoblox(showMsg = true) {
+    const compact = JSON.stringify({
+      v: rankState.visible ? 1 : 0,
+      r: rankState.ranks,
+      m: rankState.members.map((x) => [x.name, Number(x.donation) || 0, Number(x.contrib) || 0]),
+    });
     const payload = {
       channel: cfg.channel,
       donor_name: "SYSTEM",
       amount: 0,
-      message: "",
+      message: compact,
       action: "rank_sync",
-      sound_id: JSON.stringify({
-        visible: !!rankState.visible,
-        ranks: rankState.ranks,
-        members: rankState.members,
-      }),
+      sound_id: "",
       consumed: false,
     };
     try {
@@ -580,7 +581,10 @@
         headers: headers({ Prefer: "return=representation" }),
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status} (${txt.slice(0, 80)})`);
+      }
       setDot(true);
       if (showMsg) toast(rankState.visible ? "📺 직급표 ON 동기화 완료!" : "⏹ 직급표 OFF 동기화 완료!");
     } catch (err) {
@@ -653,12 +657,11 @@
 
   // Send single event to Supabase
   async function dispatchToSupabase(p) {
-    const meta = JSON.stringify({
-      sound_id: (p.sound_id || "").trim(),
-      sig_image: (p.sig_image || "").trim(),
-      roulette_enabled: p.roulette_enabled !== false,
-      target_bj: (p.target_bj || "").trim(),
-    });
+    const mObj = { r: p.roulette_enabled !== false ? 1 : 0 };
+    if ((p.sound_id || "").trim()) mObj.s = p.sound_id.trim();
+    if ((p.sig_image || "").trim()) mObj.i = p.sig_image.trim();
+    if ((p.target_bj || "").trim()) mObj.b = p.target_bj.trim();
+    const meta = JSON.stringify(mObj);
     const body = {
       channel: cfg.channel,
       donor_name: (p.donor_name || "익명").trim(),
